@@ -1,11 +1,10 @@
-[README.md](https://github.com/user-attachments/files/33542356/README.md)
+
 # Secure Café Website on AWS
 
 A static café website hosted on AWS with a **private S3 bucket behind CloudFront**, served over **HTTPS only**, and hardened with security headers (**A+ on securityheaders.com**).
 
 **Live site:** https://d2fn83auh1f5.cloudfront.net
 
-![Live site](screenshots/10-live-site-https.png)
 
 ---
 
@@ -62,10 +61,7 @@ Content-Security-Policy used:
 ```
 default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 ```
-
-| Before (AWS managed policy) | After (custom policy + JS moved out of HTML) |
-|---|---|
-| ![B](screenshots/11a-security-headers-B.png) | ![A+](screenshots/11f-security-headers-A-plus.png) |
+My security headers grade went from B to A+ on securityheaders.com.
 
 ## How deployment works
 
@@ -95,16 +91,9 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://
 - [ ] Turn on CloudFront access logging
 - [ ] Move the CSS into its own file so `'unsafe-inline'` can be removed from `style-src` too
 
-## Screenshots
 
-| Evidence | Screenshot |
-|---|---|
-| Root user protected with passkey MFA | ![Root MFA](screenshots/01-root-mfa-enabled.png) |
-| Direct S3 access returns AccessDenied | ![Direct S3 access denied](screenshots/05-s3-direct-access-denied.png) |
-| WAF considered, not enabled due to cost | ![WAF cost decision](screenshots/06-cloudfront-waf-cost-decision.png) |
-| Bucket policy allows only my CloudFront distribution | ![Bucket policy](screenshots/07-s3-bucket-policy-cloudfront-only.png) |
-| Distribution settings: default root object `index.html` | ![Distribution settings](screenshots/08-cloudfront-distribution-settings.png) |
-| Cache invalidation after an update | ![Invalidation](screenshots/12-cloudfront-invalidation.png) |
+
+
 
 ## Repository structure
 
@@ -113,7 +102,6 @@ secure-cafe-website-aws/
 ├── site/
 │   ├── index.html
 │   └── script.js
-├── screenshots/
 └── README.md
 ```
 
