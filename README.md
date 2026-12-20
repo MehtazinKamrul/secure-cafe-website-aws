@@ -63,6 +63,14 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://
 ```
 My security headers grade went from B to A+ on securityheaders.com.
 
+## Logging and monitoring
+
+| Tool | What I set up | Why |
+|---|---|---|
+| AWS CloudTrail | Multi-region trail with log file validation, stored in S3 | Records every change made in the account and who made it; validation proves the logs weren't edited |
+| CloudFront access logs | Standard logs in W3C format, delivered to a separate private S3 bucket | Records every visit, so I can investigate attacks or errors |
+| Amazon CloudWatch alarm | Alarm when CloudFront `5xxErrorRate` is above 5%, with an email alert through Amazon SNS | Tells me straight away if the site starts failing |
+
 ## How deployment works
 
 1. Upload the files in `site/` to the S3 bucket.
@@ -77,10 +85,12 @@ My security headers grade went from B to A+ on securityheaders.com.
 | CSP rejected: "must not have any leading or trailing whitespace" | Extra spaces copied into the header value | Cleared the field and pasted the value without spaces |
 | Security headers stuck at **A** with a warning about `'unsafe-inline'` in `script-src` | JavaScript was written inside `index.html` | Moved all JavaScript into `script.js`, removed the inline `onclick`, and dropped `'unsafe-inline'` from `script-src`: **A+** |
 | Site didn't show updated files straight away | CloudFront was serving cached copies | Created an invalidation for `/*` |
+| Menu tabs, mobile menu and contact form didn't work on the live site | The uploaded `index.html` still had the old inline JavaScript, so my CSP blocked it | Linked `script.js` instead, re-uploaded `index.html` and created an invalidation for `/*` |
 
 ## Cost decisions
 
 - **AWS WAF was considered but not enabled.** The console estimated about US$14/month, or US$35.50/month with Layer 7 DDoS protection. That's not justified for a small demo site. For a production business site I would enable it.
+- **AWS Config was considered but not enabled.** It charges for every recorded change and rule check, which isn't justified for a small demo site, and CloudTrail already records who changed what. For a production site I would enable it.
 - Everything else runs within the AWS Free plan credits.
 
 ## Next steps
@@ -88,7 +98,7 @@ My security headers grade went from B to A+ on securityheaders.com.
 - [ ] Automate deployment with GitHub Actions using OIDC (no stored AWS keys)
 - [ ] Define the infrastructure as code with CloudFormation or Terraform
 - [ ] Add a custom domain with Route 53 and an ACM certificate
-- [ ] Turn on CloudFront access logging
+- [x] Turn on CloudFront access logging
 - [ ] Move the CSS into its own file so `'unsafe-inline'` can be removed from `style-src` too
 
 
